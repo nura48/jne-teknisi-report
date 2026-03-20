@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Report Teknisi – JNE Surabaya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.6.0/jspdf.plugin.autotable.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --red: #E8001D;
+    --red-dark: #b50017;
+    --red-light: #ff1a35;
+    --gold: #F5A623;
+    --gold-light: #ffc04d;
+    --dark: #0D0D0D;
+    --dark2: #161616;
+    --dark3: #1E1E1E;
+    --dark4: #242424;
+    --border: rgba(255,255,255,0.08);
+    --text: #F0F0F0;
+    --text-muted: #888;
+    --green: #22c55e;
+    --orange: #f97316;
+    --yellow: #eab308;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--dark);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── TOP BAR ── */
+  .topbar {
+    background: var(--dark2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    height: 58px;
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .logo-badge {
+    width: 34px; height: 34px;
+    background: var(--red);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: -0.5px;
+    color: #fff;
+  }
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .topbar-title span { color: var(--red); }
+  .topbar-spacer { flex: 1; }
+  .topbar-date {
+    font-size: 12px;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .btn-pdf {
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background .15s;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .btn-pdf:hover { background: var(--red-light); }
+
+  /* ── NAV TABS ── */
+  .nav-tabs {
+    background: var(--dark2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .tab-btn {
+    padding: 12px 16px;
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all .15s;
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--red);
+    border-bottom-color: var(--red);
+    font-weight: 600;
+  }
+  .tab-badge {
+    background: var(--dark4);
+    color: var(--text-muted);
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .tab-btn.active .tab-badge {
+    background: rgba(232,0,29,0.2);
+    color: var(--red);
+  }
+  .tab-badge.alert { background: rgba(232,0,29,0.2); color: var(--red); }
+
+  /* ── MAIN ── */
+  .main { padding: 20px; max-width: 1400px; margin: 0 auto; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .section-sub {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ── STAT CARDS ── */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--red));
+  }
+  .stat-card.green { --accent: var(--green); }
+  .stat-card.orange { --accent: var(--orange); }
+  .stat-card.yellow { --accent: var(--yellow); }
+  .stat-card.red { --accent: var(--red); }
+  .stat-card.blue { --accent: #3b82f6; }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .stat-unit {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* ── TABLE WRAPPER ── */
+  .table-wrapper {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .table-toolbar {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .table-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    flex: 1;
+  }
+  .search-input {
+    background: var(--dark4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    width: 200px;
+    outline: none;
+    transition: border .15s;
+  }
+  .search-input:focus { border-color: var(--red); }
+  .search-input::placeholder { color: var(--text-muted); }
+  .btn-add {
+    background: rgba(232,0,29,0.15);
+    color: var(--red);
+    border: 1px solid rgba(232,0,29,0.3);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .15s;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-add:hover {
+    background: rgba(232,0,29,0.25);
+  }
+  .table-scroll { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  thead th {
+    background: var(--dark4);
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    color: var(--text-muted);
+    white-space: nowrap;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background .1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tbody td {
+    padding: 10px 12px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  tbody td.wrap { white-space: normal; min-width: 120px; }
+
+  /* month cells */
+  .month-cell {
+    text-align: center;
+    min-width: 40px;
+  }
+  .check-done {
+    display: inline-block;
+    width: 22px; height: 22px;
+    background: rgba(34,197,94,0.15);
+    border: 1px solid rgba(34,197,94,0.4);
+    border-radius: 5px;
+    color: var(--green);
+    font-size: 12px;
+    line-height: 22px;
+    text-align: center;
+  }
+  .check-empty {
+    display: inline-block;
+    width: 22px; height: 22px;
+    background: var(--dark4);
+    border: 1px dashed rgba(255,255,255,0.15);
+    border-radius: 5px;
+  }
+  .check-svc {
+    display: inline-block;
+    width: 22px; height: 22px;
+    background: rgba(245,166,35,0.15);
+    border: 1px solid rgba(245,166,35,0.4);
+    border-radius: 5px;
+    color: var(--gold);
+    font-size: 10px;
+    line-height: 22px;
+    text-align: center;
+  }
+  .check-trouble {
+    display: inline-block;
+    width: 22px; height: 22px;
+    background: rgba(232,0,29,0.15);
+    border: 1px solid rgba(232,0,29,0.4);
+    border-radius: 5px;
+    color: var(--red);
+    font-size: 10px;
+    line-height: 22px;
+    text-align: center;
+  }
+
+  /* badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-ok { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.3); }
+  .badge-warn { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+  .badge-danger { background: rgba(232,0,29,0.15); color: var(--red); border: 1px solid rgba(232,0,29,0.3); }
+  .badge-info { background: rgba(59,130,246,0.15); color: #60a5fa; border: 1px solid rgba(59,130,246,0.3); }
+  .badge-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
+
+  /* edit inline */
+  .editable {
+    cursor: pointer;
+    border-radius: 4px;
+    padding: 2px 4px;
+    transition: background .1s;
+  }
+  .editable:hover { background: rgba(232,0,29,0.1); outline: 1px solid rgba(232,0,29,0.3); }
+  .cell-input {
+    background: var(--dark);
+    border: 1px solid var(--red);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 2px 6px;
+    width: 100%;
+    outline: none;
+  }
+
+  /* ── REMINDER SPECIFIC ── */
+  .reminder-row-expired td { background: rgba(232,0,29,0.05); }
+  .reminder-row-soon td { background: rgba(249,115,22,0.04); }
+  .reminder-row-watch td { background: rgba(234,179,8,0.04); }
+
+  /* ── DASHBOARD GRID ── */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .dash-card {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .dash-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dash-card-title .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .progress-label {
+    font-size: 13px;
+    width: 80px;
+    flex-shrink: 0;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .progress-bar-wrap {
+    flex: 1;
+    background: var(--dark4);
+    border-radius: 4px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: var(--red);
+    transition: width 0.5s ease;
+  }
+  .progress-pct {
+    font-size: 12px;
+    color: var(--text-muted);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── MODAL ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 500px;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+  .modal-header {
+    padding: 18px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0;
+    line-height: 1;
+  }
+  .modal-body { padding: 20px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .form-input, .form-select {
+    width: 100%;
+    background: var(--dark4);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    padding: 9px 12px;
+    outline: none;
+    transition: border .15s;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--red); }
+  .form-select option { background: var(--dark3); }
+  .modal-footer {
+    padding: 14px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+  .btn-cancel {
+    background: var(--dark4);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-save {
+    background: var(--red);
+    border: none;
+    color: #fff;
+    border-radius: 8px;
+    padding: 8px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-save:hover { background: var(--red-light); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: var(--dark3);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 999;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all .25s;
+    max-width: 280px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast.success { border-color: rgba(34,197,94,0.4); }
+  .toast.success .toast-icon { color: var(--green); }
+
+  /* ── PAGE SECTIONS ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── MONTH TOGGLE ── */
+  .month-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+    font-size: 12px;
+    align-items: center;
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; color: var(--text-muted); }
+
+  /* delete row */
+  .btn-del {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: all .1s;
+    opacity: 0;
+  }
+  tbody tr:hover .btn-del { opacity: 1; }
+  .btn-del:hover { background: rgba(232,0,29,0.15); color: var(--red); }
+
+  @media (max-width: 600px) {
+    .topbar-title { font-size: 13px; }
+    .main { padding: 14px; }
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .search-input { width: 140px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-badge">JNE</div>
+    <div class="topbar-title">Teknisi <span>Report</span></div>
+  </div>
+  <div class="topbar-spacer"></div>
+  <div class="topbar-date" id="topbarDate"></div>
+  <button class="btn-pdf" onclick="downloadPDF()">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10,9 9,9 8,9"/></svg>
+    Download PDF
+  </button>
+</div>
+
+<!-- NAV TABS -->
+<div class="nav-tabs" id="navTabs">
+  <button class="tab-btn active" onclick="showPage('dashboard')" data-page="dashboard">📊 Dashboard</button>
+  <button class="tab-btn" onclick="showPage('apar')" data-page="apar">🔥 APAR <span class="tab-badge" id="badge-apar">67</span></button>
+  <button class="tab-btn" onclick="showPage('genset')" data-page="genset">⚡ Genset <span class="tab-badge alert" id="badge-genset">14</span></button>
+  <button class="tab-btn" onclick="showPage('timbangan')" data-page="timbangan">⚖️ Timbangan <span class="tab-badge" id="badge-timbangan">30</span></button>
+  <button class="tab-btn" onclick="showPage('mesinjahit')" data-page="mesinjahit">🧵 Mesin Jahit <span class="tab-badge" id="badge-mesinjahit">10</span></button>
+  <button class="tab-btn" onclick="showPage('ac')" data-page="ac">❄️ AC <span class="tab-badge" id="badge-ac">75+</span></button>
+  <button class="tab-btn" onclick="showPage('handpallet')" data-page="handpallet">🏗️ Handpallet <span class="tab-badge" id="badge-handpallet">9</span></button>
+  <button class="tab-btn" onclick="showPage('pompaair')" data-page="pompaair">💧 Pompa Air <span class="tab-badge" id="badge-pompaair">11</span></button>
+  <button class="tab-btn" onclick="showPage('reminder')" data-page="reminder">🔔 Reminder <span class="tab-badge alert">!</span></button>
+</div>
+
+<div class="main">
+
+<!-- ══ DASHBOARD ══ -->
+<div class="page active" id="page-dashboard">
+  <div class="section-header">
+    <div>
+      <div class="section-title">Dashboard Overview</div>
+      <div class="section-sub">Monthly Report Teknisi Gedung – JNE Surabaya 2026</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-card red">
+      <div class="stat-label">Total Kategori</div>
+      <div class="stat-value">7</div>
+      <div class="stat-unit">Jenis Alat</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Total Unit</div>
+      <div class="stat-value" id="dash-total-unit">—</div>
+      <div class="stat-unit">Unit Terdaftar</div>
+    </div>
+    <div class="stat-card red">
+      <div class="stat-label">APAR Expired</div>
+      <div class="stat-value" id="dash-apar-exp">1</div>
+      <div class="stat-unit">Segera Tangani</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-label">Genset Trouble</div>
+      <div class="stat-value" id="dash-genset-trouble">3</div>
+      <div class="stat-unit">Perlu Tindakan</div>
+    </div>
+    <div class="stat-card yellow">
+      <div class="stat-label">Genset Terlambat</div>
+      <div class="stat-value" id="dash-genset-late">9</div>
+      <div class="stat-unit">Lewat Jadwal</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Lokasi</div>
+      <div class="stat-value">9</div>
+      <div class="stat-unit">Branch Surabaya</div>
+    </div>
+  </div>
+
+  <div class="dashboard-grid">
+    <div class="dash-card">
+      <div class="dash-card-title"><span class="dot"></span> Maintenance APAR 2026</div>
+      <div id="apar-progress"></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title"><span class="dot"></span> Status Reminder</div>
+      <div id="reminder-summary-dash"></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title"><span class="dot"></span> Inventaris per Kategori</div>
+      <div id="inventory-summary"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APAR ══ -->
+<div class="page" id="page-apar">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🔥 APAR</div>
+      <div class="section-sub">Alat Pemadam Api Ringan – Inventaris & Maintenance 2026</div>
+    </div>
+  </div>
+  <div class="stats-row" id="apar-stats"></div>
+  <div class="month-legend">
+    <div class="legend-item"><span class="check-done">✓</span> Selesai</div>
+    <div class="legend-item"><span class="check-empty"></span> Belum</div>
+    <span style="color:var(--text-muted);font-size:12px">• Klik sel teks untuk edit langsung</span>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data APAR (<span id="apar-count">0</span> unit)</div>
+      <input class="search-input" placeholder="Cari lokasi / ruangan..." oninput="filterTable('apar-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('apar')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="apar-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Lokasi</th><th>Ruangan</th><th>Jenis</th><th>Ukuran</th><th>Expired</th><th>Kondisi</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="apar-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ GENSET ══ -->
+<div class="page" id="page-genset">
+  <div class="section-header">
+    <div>
+      <div class="section-title">⚡ Genset</div>
+      <div class="section-sub">Inventaris & Maintenance – 14 Unit</div>
+    </div>
+  </div>
+  <div class="stats-row" id="genset-stats"></div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data Genset (<span id="genset-count">0</span> unit)</div>
+      <input class="search-input" placeholder="Cari lokasi / merk..." oninput="filterTable('genset-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('genset')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="genset-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Lokasi</th><th>Merk</th><th>Kapasitas</th><th>Service Terakhir</th><th>Next Service</th><th>Vendor</th><th>Keterangan</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="genset-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TIMBANGAN ══ -->
+<div class="page" id="page-timbangan">
+  <div class="section-header">
+    <div>
+      <div class="section-title">⚖️ Timbangan</div>
+      <div class="section-sub">Inventaris – 30 Unit Timbangan Elektronik</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data Timbangan (<span id="timbangan-count">0</span> unit)</div>
+      <input class="search-input" placeholder="Cari lokasi / no seri..." oninput="filterTable('timbangan-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('timbangan')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="timbangan-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Jenis</th><th>Merk</th><th>Model</th><th>No Seri</th><th>Kapasitas</th><th>Daya Baca</th><th>Kelas</th><th>Lokasi</th><th>Tgl Tera</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="timbangan-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MESIN JAHIT ══ -->
+<div class="page" id="page-mesinjahit">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🧵 Mesin Jahit</div>
+      <div class="section-sub">Inventaris & Maintenance – 10 Lokasi</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data Mesin Jahit (<span id="mesinjahit-count">0</span>)</div>
+      <input class="search-input" placeholder="Cari lokasi..." oninput="filterTable('mesinjahit-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('mesinjahit')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="mesinjahit-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Lokasi</th><th>Jumlah</th><th>Merk</th><th>Keterangan</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="mesinjahit-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ AC ══ -->
+<div class="page" id="page-ac">
+  <div class="section-header">
+    <div>
+      <div class="section-title">❄️ AC</div>
+      <div class="section-sub">Inventaris & Maintenance – 75+ Unit AC</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data AC (<span id="ac-count">0</span> unit)</div>
+      <input class="search-input" placeholder="Cari lokasi / no seri..." oninput="filterTable('ac-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('ac')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="ac-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Gedung</th><th>User/Ruangan</th><th>No Seri/Merk</th><th>Jenis</th><th>Kapasitas</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="ac-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HANDPALLET ══ -->
+<div class="page" id="page-handpallet">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🏗️ Handpallet</div>
+      <div class="section-sub">Inventaris & Maintenance – 9 Lokasi</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data Handpallet (<span id="handpallet-count">0</span>)</div>
+      <input class="search-input" placeholder="Cari lokasi..." oninput="filterTable('handpallet-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('handpallet')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="handpallet-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Lokasi</th><th>Jumlah</th><th>Merk</th><th>Kapasitas</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="handpallet-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POMPA AIR ══ -->
+<div class="page" id="page-pompaair">
+  <div class="section-header">
+    <div>
+      <div class="section-title">💧 Pompa Air</div>
+      <div class="section-sub">Inventaris & Maintenance – 11 Unit</div>
+    </div>
+  </div>
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">Data Pompa Air (<span id="pompaair-count">0</span> unit)</div>
+      <input class="search-input" placeholder="Cari lokasi..." oninput="filterTable('pompaair-table', this.value)">
+      <button class="btn-add" onclick="showAddModal('pompaair')">+ Tambah</button>
+    </div>
+    <div class="table-scroll">
+      <table id="pompaair-table">
+        <thead>
+          <tr>
+            <th>No</th><th>Lokasi</th><th>Merk</th><th>Kapasitas</th>
+            <th>JAN</th><th>FEB</th><th>MAR</th><th>APR</th><th>MEI</th><th>JUN</th><th>JUL</th><th>AGT</th><th>SEP</th><th>OKT</th><th>NOP</th><th>DES</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="pompaair-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ REMINDER ══ -->
+<div class="page" id="page-reminder">
+  <div class="section-header">
+    <div>
+      <div class="section-title">🔔 Reminder</div>
+      <div class="section-sub">Status expired APAR & jadwal service Genset</div>
+    </div>
+  </div>
+  <div class="stats-row" id="reminder-stats"></div>
+
+  <div class="table-wrapper" style="margin-bottom:20px">
+    <div class="table-toolbar">
+      <div class="table-label">🔴 Reminder APAR – Status Expired</div>
+    </div>
+    <div class="table-scroll">
+      <table id="reminder-apar-table">
+        <thead>
+          <tr><th>No</th><th>Lokasi</th><th>Ruangan</th><th>Jenis</th><th>Ukuran</th><th>Tgl Expired</th><th>Sisa Hari</th><th>Kondisi</th><th>Status</th></tr>
+        </thead>
+        <tbody id="reminder-apar-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-wrapper">
+    <div class="table-toolbar">
+      <div class="table-label">⚡ Reminder Genset – Jadwal Service</div>
+    </div>
+    <div class="table-scroll">
+      <table id="reminder-genset-table">
+        <thead>
+          <tr><th>No</th><th>Lokasi</th><th>Merk</th><th>Kapasitas</th><th>Service Terakhir</th><th>Next Service</th><th>Sisa Hari</th><th>Vendor</th><th>Keterangan</th><th>Status</th></tr>
+        </thead>
+        <tbody id="reminder-genset-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Tambah Data</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Batal</button>
+      <button class="btn-save" onclick="saveModal()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toast-msg">Data disimpan!</span>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA STORE – seeded from Excel
+// ═══════════════════════════════════════════
+const MONTHS = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGT','SEP','OKT','NOP','DES'];
+
+function getStore() {
+  const raw = localStorage.getItem('jne_report_v2');
+  if (raw) return JSON.parse(raw);
+  return buildDefault();
+}
+function saveStore(s) {
+  localStorage.setItem('jne_report_v2', JSON.stringify(s));
+}
+
+function buildDefault() {
+  return {
+    apar: [
+      {id:1,no:1,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'SCO 1',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:2,no:2,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'SCO 2',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:3,no:3,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'LOBBY',jenis:'POWDER',ukuran:'5 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:4,no:4,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'INBOUND 1',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:5,no:5,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'INBOUND 2',jenis:'POWDER',ukuran:'5 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:6,no:6,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'DEPAN MUSHOLA LT 1',jenis:'CO2',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:7,no:7,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'RUANG TRAFO',jenis:'CO2',ukuran:'25 KG',expired:'05 Ags 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:8,no:8,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'GENSET',jenis:'POWDER',ukuran:'3 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:9,no:9,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'RUANG POMPA',jenis:'CO2',ukuran:'25 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:10,no:10,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'WEREHOUSE',jenis:'POWDER',ukuran:'25 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:11,no:11,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'TAKE SELF',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:12,no:12,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'WIC 1',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:13,no:13,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'WIC 2',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:14,no:14,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'MUSHOLA LT 2',jenis:'POWDER',ukuran:'3 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:15,no:15,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 1',jenis:'POWDER',ukuran:'5 KG',expired:'11 Jun 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:16,no:16,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 2',jenis:'POWDER',ukuran:'3 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:17,no:17,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 3',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:18,no:18,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 4',jenis:'POWDER',ukuran:'5 KG',expired:'29 Nov 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:19,no:19,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 5',jenis:'POWDER',ukuran:'3 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:20,no:20,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'FULFIL 6',jenis:'POWDER',ukuran:'3 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:21,no:21,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'ADMIN DELIVERY',jenis:'POWDER',ukuran:'5 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:22,no:22,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'SEKRETARIAT',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:23,no:23,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'LIFT LT3',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:24,no:24,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'LORONG LT 3',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:25,no:25,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'ACCOUNTING',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:26,no:26,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'CUSTOMER SERVICE',jenis:'POWDER',ukuran:'3 KG',expired:'11 Jul 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:27,no:27,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'SALES',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:28,no:28,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'IT',jenis:'POWDER',ukuran:'3 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:29,no:29,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'HC',jenis:'POWDER',ukuran:'3 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:30,no:30,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'TRAINING 1',jenis:'POWDER',ukuran:'3 KG',expired:'25 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:31,no:31,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'TRAINING 2',jenis:'POWDER',ukuran:'3 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:32,no:32,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'MUSHOLA LT 3',jenis:'POWDER',ukuran:'3 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:33,no:33,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'LOBBY LT 3',jenis:'POWDER',ukuran:'3 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:34,no:34,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'TOILET',jenis:'POWDER',ukuran:'1 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:35,no:35,lokasi:'JNE RAYA SEMAMBUNG',ruangan:'RUANG SERVER',jenis:'CO2',ukuran:'5 KG',expired:'12 Mei 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:36,no:36,lokasi:'GD TEBEL',ruangan:'OUTBOND 1',jenis:'POWDER',ukuran:'6 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:37,no:37,lokasi:'GD TEBEL',ruangan:'OUTBOND 2',jenis:'POWDER',ukuran:'6 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:38,no:38,lokasi:'GD TEBEL',ruangan:'INBOND 1',jenis:'POWDER',ukuran:'6 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:39,no:39,lokasi:'GD TEBEL',ruangan:'INBOND 2',jenis:'POWDER',ukuran:'6 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:40,no:40,lokasi:'GD TEBEL',ruangan:'MUSHOLA',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:41,no:41,lokasi:'GD TEBEL',ruangan:'PANEL',jenis:'CO2',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:42,no:42,lokasi:'GD TEBEL',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:43,no:43,lokasi:'GD TEBEL',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:44,no:44,lokasi:'GD TEBEL',ruangan:'POS SECURITY',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:45,no:45,lokasi:'GD TEBEL',ruangan:'OUTBOND 1',jenis:'CO2',ukuran:'25 KG',expired:'12 Des 2025',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:46,no:46,lokasi:'GD TEBEL',ruangan:'POS SECURITY OUTBOND',jenis:'POWDER',ukuran:'5 KG',expired:'27 Mei 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:47,no:47,lokasi:'KP SULAWESI',ruangan:'SCO',jenis:'POWDER',ukuran:'5 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:48,no:48,lokasi:'KP SULAWESI',ruangan:'OUTBOUND',jenis:'POWDER',ukuran:'5 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:49,no:49,lokasi:'KP SUKOMANUNGGAL',ruangan:'OUTBOND 1',jenis:'POWDER',ukuran:'5 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:50,no:50,lokasi:'KP SUKOMANUNGGAL',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:51,no:51,lokasi:'KP SUKOMANUNGGAL',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:52,no:52,lokasi:'KP DIPONEGORO',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:53,no:53,lokasi:'KP DIPONEGORO',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:54,no:54,lokasi:'KP KENJERAN',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:55,no:55,lokasi:'KP KENJERAN',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:56,no:56,lokasi:'KP RAJAWALI',ruangan:'SCO',jenis:'POWDER',ukuran:'5 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:57,no:57,lokasi:'KP RAJAWALI',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:58,no:58,lokasi:'KP LAMONGAN',ruangan:'AREA BONGKAR',jenis:'POWDER',ukuran:'5 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:59,no:59,lokasi:'KP LAMONGAN',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'28 Mar 2026',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:60,no:60,lokasi:'KP LAMONGAN',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:61,no:61,lokasi:'KP SAMPANG',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:62,no:62,lokasi:'KP SAMPANG',ruangan:'KANTOR',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:63,no:63,lokasi:'HUB UTARA',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:64,no:64,lokasi:'HUB BARAT',ruangan:'SCO',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:65,no:65,lokasi:'GA',ruangan:'BACKUP',jenis:'POWDER',ukuran:'3 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:66,no:66,lokasi:'GA',ruangan:'CO2 BACKUP',jenis:'CO2',ukuran:'25 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+      {id:67,no:67,lokasi:'GA',ruangan:'CO2 BESAR',jenis:'CO2',ukuran:'45 KG',expired:'08 Nov 2027',kondisi:'BAIK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'V',DES:''}},
+    ],
+    genset: [
+      {id:1,no:1,lokasi:'SEMAMBUNG',merk:'PERKINS',kapasitas:'DIESEL 250 KVA',serviceItem:'ganti oli, air radiator, filter solar, filter oli, cleaning',service2024:'21 Des 2024',service2025:'28 Okt 2025',nextService:'28 Jul 2026',vendor:'CV. BARA PUTRA PRIMA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:2,no:2,lokasi:'GD TEBEL',merk:'STAMFORD',kapasitas:'DIESEL 60 KVA',serviceItem:'ganti oli, air radiator, filter solar, filter oli, cleaning',service2024:'21 Des 2024',service2025:'',nextService:'21 Sep 2025',vendor:'CV. BARA PUTRA PRIMA',keterangan:'genset spare',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:3,no:3,lokasi:'GD TEBEL',merk:'CUMMINS',kapasitas:'DIESEL 250 KVA',serviceItem:'ganti oli, air radiator, filter solar, filter oli, cleaning',service2024:'',service2025:'16 Mar 2025',nextService:'16 Des 2025',vendor:'CV. BARA PUTRA PRIMA',keterangan:'',bulan:{JAN:'',FEB:'service',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:4,no:4,lokasi:'GD TEBEL',merk:'STAMFORD',kapasitas:'DIESEL 100 KVA',serviceItem:'ganti oli, air radiator, filter solar, filter oli, cleaning',service2024:'21 Des 2024',service2025:'trouble',nextService:'21 Sep 2025',vendor:'CV. BARA PUTRA PRIMA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:5,no:5,lokasi:'GA',merk:'HONDA',kapasitas:'DIESEL 5 KVA',serviceItem:'',service2024:'',service2025:'trouble',nextService:'-',vendor:'',keterangan:'tidak keluar arus, indikasi gulungan',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:6,no:6,lokasi:'GD TEBEL',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'',service2024:'',service2025:'trouble',nextService:'-',vendor:'',keterangan:'tidak keluar arus, indikasi gulungan',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:7,no:7,lokasi:'GA',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'',service2024:'',service2025:'trouble',nextService:'-',vendor:'',keterangan:'sensor patah',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:8,no:8,lokasi:'KP RAJAWALI',merk:'HONDA',kapasitas:'DIESEL 5 KVA',serviceItem:'ganti oli, cleaning',service2024:'24 Jul 2024',service2025:'24 Apr 2025',nextService:'24 Jan 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'service',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:9,no:9,lokasi:'KP SULAWESI',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'ganti oli, cleaning',service2024:'13 Jul 2024',service2025:'13 Apr 2025',nextService:'13 Jan 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'service',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:10,no:10,lokasi:'KP DIPONEGORO',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'ganti oli, cleaning',service2024:'24 Jul 2024',service2025:'24 Apr 2025',nextService:'24 Jan 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'service',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:11,no:11,lokasi:'HUB UTARA',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'ganti oli, cleaning',service2024:'13 Jul 2024',service2025:'13 Apr 2025',nextService:'13 Jan 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'service',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:12,no:12,lokasi:'HUB BARAT',merk:'KRISBOW',kapasitas:'DIESEL 5 KVA',serviceItem:'ganti oli, cleaning',service2024:'13 Jul 2024',service2025:'13 Apr 2025',nextService:'13 Jan 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'service',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:13,no:13,lokasi:'KP SAMPANG',merk:'DAIHO',kapasitas:'GASOLINE 6 KVA',serviceItem:'ganti oli, cleaning',service2024:'08 Ags 2024',service2025:'08 Mei 2025',nextService:'08 Feb 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'',APR:'service',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:14,no:14,lokasi:'JNE LAMONGAN',merk:'KRISBOW',kapasitas:'DIESEL 12 KVA',serviceItem:'ganti oli, air radiator, filter solar, filter oli, cleaning',service2024:'24 Des 2024',service2025:'21 Jul 2025',nextService:'21 Apr 2026',vendor:'GA',keterangan:'',bulan:{JAN:'',FEB:'',MAR:'',APR:'service',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+    ],
+    timbangan: [
+      {id:1,no:1,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019557',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND SULAWESI',tgltera:'2025-07-01'},
+      {id:2,no:2,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX014478',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND SULAWESI',tgltera:'2025-07-01'},
+      {id:3,no:3,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'JCS-B',noseri:'DVLEX20214034',kapasitas:'30KG',dayabaca:'5G',kelas:'III',dibuat:'CHINA',lokasi:'SCO SULAWESI',tgltera:'2025-07-01'},
+      {id:4,no:4,jenis:'Timbangan Elektronik Kelas III',merk:'GSS',model:'G5004',noseri:'MS2102',kapasitas:'300KG',dayabaca:'0.05KG',kelas:'III',dibuat:'TAIWAN',lokasi:'SCO SULAWESI',tgltera:'2025-07-01'},
+      {id:5,no:5,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019699',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'KP SULAWESI',tgltera:'2025-07-02'},
+      {id:6,no:6,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX020530',kapasitas:'100KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'KP SULAWESI',tgltera:'2025-07-02'},
+      {id:7,no:7,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX020531',kapasitas:'100KG',dayabaca:'20G',kelas:'III',dibuat:'CHINA',lokasi:'BACKUP GA',tgltera:'2025-07-10'},
+      {id:8,no:8,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12+E',noseri:'EX014594',kapasitas:'300KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'BACKUP GA',tgltera:'2025-07-10'},
+      {id:9,no:9,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019698',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'BACKUP GA',tgltera:'2025-07-10'},
+      {id:10,no:10,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX015857',kapasitas:'100KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'BACKUP GA',tgltera:'2025-07-10'},
+      {id:11,no:11,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019385',kapasitas:'100KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'BACKUP GA',tgltera:'2025-07-10'},
+      {id:12,no:12,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12+E',noseri:'EX019860',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND SUKO',tgltera:'2025-07-17'},
+      {id:13,no:13,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12+E',noseri:'EX020529',kapasitas:'100KG',dayabaca:'0.02KG',kelas:'III',dibuat:'CHINA',lokasi:'KP DIPONEGORO',tgltera:'2025-07-17'},
+      {id:14,no:14,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'JCS-B',noseri:'DVIEX20214003',kapasitas:'30KG',dayabaca:'0.02KG',kelas:'III',dibuat:'CHINA',lokasi:'KP DIPONEGORO',tgltera:'2025-07-17'},
+      {id:15,no:15,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019857',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO SUKO',tgltera:'2025-07-17'},
+      {id:16,no:16,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX020527',kapasitas:'60KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'FULFILMENT',tgltera:'2025-07-17'},
+      {id:17,no:17,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX020487',kapasitas:'300KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO SEMAMBUNG',tgltera:'2025-07-15'},
+      {id:18,no:18,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX017111',kapasitas:'100KG',dayabaca:'0.02KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO SEMAMBUNG',tgltera:'2025-07-15'},
+      {id:19,no:19,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'DVIEX20214001',kapasitas:'30KG',dayabaca:'0.02KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO SEMAMBUNG',tgltera:'2025-07-15'},
+      {id:20,no:20,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX018483',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO SEMAMBUNG',tgltera:'2025-07-15'},
+      {id:21,no:21,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX021063',kapasitas:'100KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'FULFILMENT',tgltera:'2025-07-15'},
+      {id:22,no:22,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EXO14479',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND KENJERAN',tgltera:'2025-07-24'},
+      {id:23,no:23,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019568',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'RAJAWALI',tgltera:'2025-07-24'},
+      {id:24,no:24,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX013830',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO LAMONGAN',tgltera:'2025-07-24'},
+      {id:25,no:25,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019839',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND TEBEL',tgltera:'2025-07-24'},
+      {id:26,no:26,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019563',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'OUTBOND TEBEL',tgltera:'2025-07-29'},
+      {id:27,no:27,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019564',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO TEBEL',tgltera:'2025-07-29'},
+      {id:28,no:28,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019566',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SCO TEBEL',tgltera:'2025-07-29'},
+      {id:29,no:29,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12+E',noseri:'EX014596',kapasitas:'300KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'INBOUND TEBEL',tgltera:'2025-07-29'},
+      {id:30,no:30,jenis:'Timbangan Elektronik Kelas III',merk:'EXCELLENT',model:'A12E',noseri:'EX019565',kapasitas:'150KG',dayabaca:'0.05KG',kelas:'III',dibuat:'CHINA',lokasi:'SAMPANG',tgltera:'2025-07-31'},
+    ],
+    mesinjahit: [
+      {id:1,no:1,lokasi:'SEMAMBUNG',jumlah:'2',merk:'NEWLONG JAPAN',keterangan:'BACK UP GA',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:2,no:2,lokasi:'OUTBOND TEBEL',jumlah:'4',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'V',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:3,no:3,lokasi:'INBOUND TEBEL',jumlah:'3',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'',FEB:'V',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:4,no:4,lokasi:'KENJERAN',jumlah:'2',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:5,no:5,lokasi:'SULAWESI',jumlah:'2',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:6,no:6,lokasi:'SUKOMANUNGGAL',jumlah:'2',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:7,no:7,lokasi:'DIPONEGORO',jumlah:'-',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:8,no:8,lokasi:'RAJAWALI',jumlah:'-',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:9,no:9,lokasi:'LAMONGAN',jumlah:'2',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:10,no:10,lokasi:'SAMPANG',jumlah:'1',merk:'NEWLONG JAPAN',keterangan:'',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+    ],
+    ac: [
+      {id:1,no:1,gedung:'HO SEMAMBUNG',user:'SCO',noseri:'AC-39@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK / 15 PK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'',DES:''}},
+      {id:2,no:2,gedung:'HO SEMAMBUNG',user:'ADM.INB',noseri:'AC-40@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'',DES:''}},
+      {id:3,no:3,gedung:'HO SEMAMBUNG',user:'Take self',noseri:'AC-41@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'V',APR:'',MEI:'V',JUN:'',JUL:'V',AGT:'V',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:4,no:4,gedung:'HO SEMAMBUNG',user:'-',noseri:'AC-42@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'V',APR:'',MEI:'V',JUN:'',JUL:'V',AGT:'V',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:5,no:5,gedung:'HO SEMAMBUNG',user:'Depan tangga',noseri:'AC-43@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:6,no:6,gedung:'HO SEMAMBUNG',user:'Sebelah tangga',noseri:'AC-44@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:7,no:7,gedung:'HO SEMAMBUNG',user:'ADM.UNDEL',noseri:'AC-48@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:8,no:8,gedung:'HO SEMAMBUNG',user:'ADM. DEL',noseri:'AC-49@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'',DES:''}},
+      {id:9,no:9,gedung:'HO SEMAMBUNG',user:'BM',noseri:'AC-50@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'',DES:''}},
+      {id:10,no:10,gedung:'HO SEMAMBUNG',user:'SEKRETARIAT',noseri:'AC-51@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:11,no:11,gedung:'HO SEMAMBUNG',user:'ACCOUNTING',noseri:'AC-53@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:12,no:12,gedung:'HO SEMAMBUNG',user:'CUSTOMER SERVICE',noseri:'AC-64@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:13,no:13,gedung:'HO SEMAMBUNG',user:'SALES',noseri:'AC-55@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:14,no:14,gedung:'HO SEMAMBUNG',user:'IT',noseri:'AC-56@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:15,no:15,gedung:'HO SEMAMBUNG',user:'SERVER',noseri:'AC-57@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'V',MAR:'V',APR:'V',MEI:'V',JUN:'V',JUL:'V',AGT:'V',SEP:'V',OKT:'V',NOP:'',DES:''}},
+      {id:16,no:16,gedung:'HO SEMAMBUNG',user:'MEETING',noseri:'AC-58@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:17,no:17,gedung:'HO SEMAMBUNG',user:'HC',noseri:'AC-59@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:18,no:18,gedung:'HO SEMAMBUNG',user:'-',noseri:'AC-60@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:19,no:19,gedung:'HO SEMAMBUNG',user:'GA',noseri:'AC-61@ mc guy',jenis:'Cassette',kapasitas:'5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:20,no:20,gedung:'HO SEMAMBUNG',user:'TRAINING',noseri:'AC-62@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:21,no:21,gedung:'HO SEMAMBUNG',user:'-',noseri:'AC-63@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:22,no:22,gedung:'HO SEMAMBUNG',user:'-',noseri:'AC-64@ mc guy',jenis:'Split duct',kapasitas:'7.5 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:23,no:23,gedung:'HO SEMAMBUNG',user:'MEETING',noseri:'MC QUAY',jenis:'Split',kapasitas:'2 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:24,no:24,gedung:'HO SEMAMBUNG',user:'MEETING',noseri:'MC QUAY',jenis:'Split',kapasitas:'2 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:25,no:25,gedung:'HO SEMAMBUNG',user:'WIC 1',noseri:'MC QUAY',jenis:'Split',kapasitas:'1 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+      {id:26,no:26,gedung:'HO SEMAMBUNG',user:'WIC 2',noseri:'MC QUAY',jenis:'Split',kapasitas:'1 PK',bulan:{JAN:'V',FEB:'',MAR:'',APR:'V',MEI:'',JUN:'',JUL:'V',AGT:'',SEP:'',OKT:'V',NOP:'',DES:''}},
+    ],
+    handpallet: [
+      {id:1,no:1,lokasi:'SEMAMBUNG',jumlah:'2',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:2,no:2,lokasi:'OUTBOND TEBEL',jumlah:'4',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'V',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:3,no:3,lokasi:'INBOUND TEBEL',jumlah:'4',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'',FEB:'V',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:4,no:4,lokasi:'KENJERAN',jumlah:'1',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:5,no:5,lokasi:'SUKOMANUNGGAL',jumlah:'1',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:6,no:6,lokasi:'DIPONEGORO',jumlah:'-',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:7,no:7,lokasi:'RAJAWALI',jumlah:'-',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+      {id:8,no:8,lokasi:'LAMONGAN',jumlah:'2',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'v',OKT:'',NOP:'v',DES:''}},
+      {id:9,no:9,lokasi:'SAMPANG',jumlah:'-',merk:'KRISBOW',kapasitas:'1.5 TON',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'v',SEP:'',OKT:'v',NOP:'',DES:''}},
+    ],
+    pompaair: [
+      {id:1,no:1,lokasi:'SEMAMBUNG',merk:'SHIMIZU P-128',kapasitas:'19 METER',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:2,no:2,lokasi:'GUDANG TEBEL',merk:'SHIMIZU P-135',kapasitas:'35 METER',bulan:{JAN:'V',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:3,no:3,lokasi:'GUDANG TEBEL',merk:'SHIMIZU P-135',kapasitas:'35 METER',bulan:{JAN:'',FEB:'V',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:4,no:4,lokasi:'GUDANG TEBEL',merk:'SHIMIZU P-128',kapasitas:'19 METER',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:5,no:5,lokasi:'SUKOMANUNGGAL',merk:'SHIMIZU P-128',kapasitas:'19 METER',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:6,no:6,lokasi:'DIPONEGORO',merk:'SHIMIZU P-135',kapasitas:'35 METER',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:7,no:7,lokasi:'SULAWESI',merk:'WASSER PW-129EA',kapasitas:'25 METER',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:8,no:8,lokasi:'RAJAWALI',merk:'SHIMIZU P-128',kapasitas:'19 METER',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:9,no:9,lokasi:'LAMONGAN',merk:'WASSER PW-129EA',kapasitas:'25 METER',bulan:{JAN:'',FEB:'v',MAR:'',APR:'v',MEI:'',JUN:'v',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:10,no:10,lokasi:'SAMPANG',merk:'SHIMIZU P-135',kapasitas:'35 METER',bulan:{JAN:'v',FEB:'',MAR:'v',APR:'',MEI:'v',JUN:'',JUL:'v',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+      {id:11,no:11,lokasi:'KENJERAN',merk:'-',kapasitas:'-',bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''}},
+    ]
+  };
+}
+
+// ═══════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════
+function monthCell(val) {
+  const v = (val||'').toString().toLowerCase().trim();
+  if (v === 'v' || v === 'selesai') return `<span class="check-done">✓</span>`;
+  if (v === 'service') return `<span class="check-svc">SVC</span>`;
+  if (v === 'trouble') return `<span class="check-trouble">⚠</span>`;
+  return `<span class="check-empty"></span>`;
+}
+function kondisiBadge(k) {
+  const v = (k||'').toUpperCase();
+  if (v === 'BAIK') return `<span class="badge badge-ok">BAIK</span>`;
+  if (v === 'RUSAK') return `<span class="badge badge-danger">RUSAK</span>`;
+  if (v.includes('SERVICE') || v.includes('PERLU')) return `<span class="badge badge-warn">PERLU SERVICE</span>`;
+  return `<span class="badge badge-info">${v||'-'}</span>`;
+}
+function statusBadge(s) {
+  if (!s) return '';
+  s = s.toString();
+  if (s.includes('EXPIRED') && s.includes('lalu')) return `<span class="badge badge-danger">🔴 ${s}</span>`;
+  if (s.includes('SEGERA') || s.includes('LEWAT')) return `<span class="badge badge-warn">🟠 ${s}</span>`;
+  if (s.includes('PERHATIKAN') || s.includes('AMAN')) return `<span class="badge badge-yellow">🟡 ${s}</span>`;
+  if (s.includes('AMAN')) return `<span class="badge badge-ok">🟢 ${s}</span>`;
+  if (s.includes('TROUBLE')) return `<span class="badge badge-danger">${s}</span>`;
+  return `<span class="badge badge-info">${s}</span>`;
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+let store = getStore();
+
+function renderAll() {
+  renderApar();
+  renderGenset();
+  renderTimbangan();
+  renderMesinJahit();
+  renderAC();
+  renderHandpallet();
+  renderPompaAir();
+  renderReminder();
+  renderDashboard();
+}
+
+function renderApar() {
+  const data = store.apar;
+  document.getElementById('apar-count').textContent = data.length;
+  document.getElementById('badge-apar').textContent = data.length;
+  const done = data.filter(r=>r.kondisi==='BAIK').length;
+  document.getElementById('apar-stats').innerHTML = `
+    <div class="stat-card blue"><div class="stat-label">Total APAR</div><div class="stat-value">${data.length}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card green"><div class="stat-label">Kondisi Baik</div><div class="stat-value">${done}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card red"><div class="stat-label">Perlu Perhatian</div><div class="stat-value">${data.length-done}</div><div class="stat-unit">Unit</div></div>
+  `;
+  const tbody = document.getElementById('apar-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'apar',${r.id},'lokasi')">${r.lokasi}</td>
+      <td class="editable" onclick="editCell(this,'apar',${r.id},'ruangan')">${r.ruangan}</td>
+      <td>${r.jenis}</td><td>${r.ukuran}</td>
+      <td class="editable" onclick="editCell(this,'apar',${r.id},'expired')">${r.expired}</td>
+      <td>${kondisiBadge(r.kondisi)}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('apar',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('apar',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderGenset() {
+  const data = store.genset;
+  document.getElementById('genset-count').textContent = data.length;
+  document.getElementById('badge-genset').textContent = data.length;
+  const trouble = data.filter(r=>r.keterangan && r.keterangan.includes('tidak keluar') || r.service2025==='trouble').length;
+  document.getElementById('genset-stats').innerHTML = `
+    <div class="stat-card blue"><div class="stat-label">Total Genset</div><div class="stat-value">${data.length}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card red"><div class="stat-label">Trouble</div><div class="stat-value">${trouble}</div><div class="stat-unit">Perlu Tindakan</div></div>
+  `;
+  const tbody = document.getElementById('genset-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'genset',${r.id},'lokasi')">${r.lokasi}</td>
+      <td>${r.merk}</td><td>${r.kapasitas}</td>
+      <td class="editable" onclick="editCell(this,'genset',${r.id},'service2025')">${r.service2025||'-'}</td>
+      <td class="editable" onclick="editCell(this,'genset',${r.id},'nextService')">${r.nextService||'-'}</td>
+      <td class="editable wrap" onclick="editCell(this,'genset',${r.id},'vendor')">${r.vendor||'-'}</td>
+      <td class="wrap editable" onclick="editCell(this,'genset',${r.id},'keterangan')">${r.keterangan||'-'}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('genset',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('genset',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderTimbangan() {
+  const data = store.timbangan;
+  document.getElementById('timbangan-count').textContent = data.length;
+  document.getElementById('badge-timbangan').textContent = data.length;
+  const tbody = document.getElementById('timbangan-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="wrap">${r.jenis}</td>
+      <td>${r.merk}</td><td>${r.model}</td>
+      <td class="editable" onclick="editCell(this,'timbangan',${r.id},'noseri')">${r.noseri}</td>
+      <td>${r.kapasitas}</td><td>${r.dayabaca}</td><td>${r.kelas}</td>
+      <td class="editable" onclick="editCell(this,'timbangan',${r.id},'lokasi')">${r.lokasi}</td>
+      <td class="editable" onclick="editCell(this,'timbangan',${r.id},'tgltera')">${r.tgltera}</td>
+      <td><button class="btn-del" onclick="deleteRow('timbangan',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderMesinJahit() {
+  const data = store.mesinjahit;
+  document.getElementById('mesinjahit-count').textContent = data.length;
+  document.getElementById('badge-mesinjahit').textContent = data.length;
+  const tbody = document.getElementById('mesinjahit-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'mesinjahit',${r.id},'lokasi')">${r.lokasi}</td>
+      <td class="editable" onclick="editCell(this,'mesinjahit',${r.id},'jumlah')">${r.jumlah}</td>
+      <td>${r.merk}</td>
+      <td class="editable" onclick="editCell(this,'mesinjahit',${r.id},'keterangan')">${r.keterangan||'-'}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('mesinjahit',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('mesinjahit',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderAC() {
+  const data = store.ac;
+  document.getElementById('ac-count').textContent = data.length;
+  const tbody = document.getElementById('ac-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'ac',${r.id},'gedung')">${r.gedung}</td>
+      <td class="editable" onclick="editCell(this,'ac',${r.id},'user')">${r.user||'-'}</td>
+      <td class="editable" onclick="editCell(this,'ac',${r.id},'noseri')">${r.noseri}</td>
+      <td>${r.jenis}</td><td>${r.kapasitas}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('ac',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('ac',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderHandpallet() {
+  const data = store.handpallet;
+  document.getElementById('handpallet-count').textContent = data.length;
+  document.getElementById('badge-handpallet').textContent = data.length;
+  const tbody = document.getElementById('handpallet-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'handpallet',${r.id},'lokasi')">${r.lokasi}</td>
+      <td class="editable" onclick="editCell(this,'handpallet',${r.id},'jumlah')">${r.jumlah}</td>
+      <td>${r.merk}</td><td>${r.kapasitas}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('handpallet',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('handpallet',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderPompaAir() {
+  const data = store.pompaair;
+  document.getElementById('pompaair-count').textContent = data.length;
+  document.getElementById('badge-pompaair').textContent = data.length;
+  const tbody = document.getElementById('pompaair-tbody');
+  tbody.innerHTML = data.map(r=>`
+    <tr data-id="${r.id}">
+      <td>${r.no}</td>
+      <td class="editable" onclick="editCell(this,'pompaair',${r.id},'lokasi')">${r.lokasi}</td>
+      <td class="editable" onclick="editCell(this,'pompaair',${r.id},'merk')">${r.merk}</td>
+      <td>${r.kapasitas}</td>
+      ${MONTHS.map(m=>`<td class="month-cell" onclick="toggleMonth('pompaair',${r.id},'${m}')" style="cursor:pointer">${monthCell(r.bulan[m])}</td>`).join('')}
+      <td><button class="btn-del" onclick="deleteRow('pompaair',${r.id})">✕</button></td>
+    </tr>`).join('');
+}
+
+function renderReminder() {
+  // APAR reminder – sorted by sisa hari
+  const today = new Date();
+  const aparData = store.apar.map(r => {
+    const exp = new Date(r.expired);
+    const sisa = Math.round((exp - today) / 86400000);
+    let status = '';
+    if (sisa < 0) status = `🔴 EXPIRED (${Math.abs(sisa)} hari lalu)`;
+    else if (sisa <= 90) status = `🟠 SEGERA EXPIRED (${sisa} hari lagi)`;
+    else if (sisa <= 180) status = `🟡 PERHATIKAN (${sisa} hari lagi)`;
+    else status = `🟢 AMAN (${sisa} hari lagi)`;
+    return {...r, sisa, status};
+  }).sort((a,b)=>a.sisa-b.sisa);
+
+  const expired = aparData.filter(r=>r.sisa<0).length;
+  const soon = aparData.filter(r=>r.sisa>=0&&r.sisa<=90).length;
+  const watch = aparData.filter(r=>r.sisa>90&&r.sisa<=180).length;
+  const safe = aparData.filter(r=>r.sisa>180).length;
+
+  document.getElementById('reminder-stats').innerHTML = `
+    <div class="stat-card red"><div class="stat-label">🔴 Expired</div><div class="stat-value">${expired}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card orange"><div class="stat-label">🟠 &lt; 90 Hari</div><div class="stat-value">${soon}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card yellow"><div class="stat-label">🟡 90–180 Hari</div><div class="stat-value">${watch}</div><div class="stat-unit">Unit</div></div>
+    <div class="stat-card green"><div class="stat-label">🟢 Aman</div><div class="stat-value">${safe}</div><div class="stat-unit">Unit</div></div>
+  `;
+
+  const atbody = document.getElementById('reminder-apar-tbody');
+  atbody.innerHTML = aparData.map(r => {
+    const rowClass = r.sisa < 0 ? 'reminder-row-expired' : r.sisa <= 90 ? 'reminder-row-soon' : r.sisa <= 180 ? 'reminder-row-watch' : '';
+    return `<tr class="${rowClass}">
+      <td>${r.no}</td><td>${r.lokasi}</td><td>${r.ruangan}</td><td>${r.jenis}</td><td>${r.ukuran}</td>
+      <td>${r.expired}</td><td>${r.sisa}</td><td>${kondisiBadge(r.kondisi)}</td>
+      <td>${statusBadge(r.status)}</td>
+    </tr>`;
+  }).join('');
+
+  // Genset reminder
+  const gtbody = document.getElementById('reminder-genset-tbody');
+  gtbody.innerHTML = store.genset.map(r => {
+    const isTrouble = r.service2025 === 'trouble' || (r.keterangan && r.keterangan.includes('tidak keluar'));
+    let st = '';
+    if (isTrouble) st = '🔴 TROUBLE – PERLU TINDAKAN';
+    else if (r.nextService && r.nextService !== '-') {
+      const d = new Date(r.nextService);
+      const s = Math.round((d-today)/86400000);
+      if (s < 0) st = `🔴 LEWAT JADWAL (${Math.abs(s)} hari terlambat)`;
+      else if (s <= 30) st = `🟠 BULAN INI (${s} hari lagi)`;
+      else if (s <= 60) st = `🟡 SEGERA (${s} hari lagi)`;
+      else st = `🟢 AMAN (${s} hari lagi)`;
+    } else st = '⚪ Tidak Diketahui';
+    return `<tr>
+      <td>${r.no}</td><td>${r.lokasi}</td><td>${r.merk}</td><td>${r.kapasitas}</td>
+      <td>${r.service2025||r.service2024||'-'}</td><td>${r.nextService||'-'}</td>
+      <td>${r.nextService&&r.nextService!=='-'&&!isTrouble ? Math.round((new Date(r.nextService)-today)/86400000) : '-'}</td>
+      <td>${r.vendor||'-'}</td><td class="wrap">${r.keterangan||'-'}</td>
+      <td>${statusBadge(st)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderDashboard() {
+  // total units
+  const total = store.apar.length + store.genset.length + store.timbangan.length +
+    store.mesinjahit.length + store.ac.length + store.handpallet.length + store.pompaair.length;
+  document.getElementById('dash-total-unit').textContent = total;
+
+  // APAR progress by month
+  const aparMonths = MONTHS.map(m => {
+    const done = store.apar.filter(r => (r.bulan[m]||'').toLowerCase().trim() === 'v').length;
+    return {m, done, total: store.apar.length};
+  });
+  document.getElementById('apar-progress').innerHTML = aparMonths.map(x => {
+    const pct = x.total ? Math.round(x.done/x.total*100) : 0;
+    return `<div class="progress-row">
+      <div class="progress-label">${x.m}</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      <div class="progress-pct">${pct}%</div>
+    </div>`;
+  }).join('');
+
+  // reminder summary
+  const today = new Date();
+  const expiredA = store.apar.filter(r => {
+    const d = new Date(r.expired);
+    return (d - today) / 86400000 < 0;
+  }).length;
+  const soonA = store.apar.filter(r => {
+    const d = new Date(r.expired);
+    const s = (d - today) / 86400000;
+    return s >= 0 && s <= 90;
+  }).length;
+  const troubleG = store.genset.filter(r => r.service2025 === 'trouble' || (r.keterangan && r.keterangan.includes('tidak keluar'))).length;
+  const lateG = store.genset.filter(r => {
+    if (!r.nextService || r.nextService === '-') return false;
+    return (new Date(r.nextService) - today) / 86400000 < 0;
+  }).length;
+
+  document.getElementById('dash-apar-exp').textContent = expiredA;
+  document.getElementById('dash-genset-trouble').textContent = troubleG;
+  document.getElementById('dash-genset-late').textContent = lateG;
+
+  document.getElementById('reminder-summary-dash').innerHTML = `
+    <div class="progress-row"><div class="progress-label" style="width:130px">APAR Expired</div><div style="flex:1"><span class="badge badge-danger">${expiredA} unit</span></div></div>
+    <div class="progress-row"><div class="progress-label" style="width:130px">APAR < 90 hari</div><div style="flex:1"><span class="badge badge-warn">${soonA} unit</span></div></div>
+    <div class="progress-row"><div class="progress-label" style="width:130px">Genset Trouble</div><div style="flex:1"><span class="badge badge-danger">${troubleG} unit</span></div></div>
+    <div class="progress-row"><div class="progress-label" style="width:130px">Genset Terlambat</div><div style="flex:1"><span class="badge badge-warn">${lateG} unit</span></div></div>
+  `;
+
+  document.getElementById('inventory-summary').innerHTML = [
+    ['APAR', store.apar.length, 'red'],
+    ['Genset', store.genset.length, 'orange'],
+    ['Timbangan', store.timbangan.length, 'blue'],
+    ['Mesin Jahit', store.mesinjahit.length, 'yellow'],
+    ['AC', store.ac.length, 'green'],
+    ['Handpallet', store.handpallet.length, 'red'],
+    ['Pompa Air', store.pompaair.length, 'blue'],
+  ].map(([label, count]) => `
+    <div class="progress-row">
+      <div class="progress-label">${label}</div>
+      <div style="flex:1;font-weight:700;font-size:14px">${count}</div>
+      <div style="font-size:12px;color:var(--text-muted)">unit</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+// INTERACTIONS
+// ═══════════════════════════════════════════
+function toggleMonth(cat, id, month) {
+  const row = store[cat].find(r=>r.id===id);
+  if (!row) return;
+  const cur = (row.bulan[month]||'').toLowerCase().trim();
+  row.bulan[month] = cur === 'v' ? '' : 'V';
+  saveStore(store);
+  renderAll();
+  showToast('Update disimpan ✓');
+}
+
+function editCell(td, cat, id, field) {
+  const row = store[cat].find(r=>r.id===id);
+  if (!row) return;
+  const oldVal = row[field]||'';
+  const input = document.createElement('input');
+  input.className = 'cell-input';
+  input.value = oldVal;
+  input.style.minWidth = '100px';
+  td.innerHTML = '';
+  td.appendChild(input);
+  input.focus();
+  const save = () => {
+    row[field] = input.value;
+    saveStore(store);
+    renderAll();
+    showToast('Update disimpan ✓');
+  };
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') { input.blur(); } if (e.key === 'Escape') { td.textContent = oldVal; } });
+}
+
+function deleteRow(cat, id) {
+  if (!confirm('Hapus data ini?')) return;
+  store[cat] = store[cat].filter(r=>r.id!==id);
+  store[cat].forEach((r,i) => r.no = i+1);
+  saveStore(store);
+  renderAll();
+  showToast('Data dihapus');
+}
+
+function filterTable(tableId, q) {
+  const tr = document.querySelectorAll(`#${tableId} tbody tr`);
+  const lq = q.toLowerCase();
+  tr.forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(lq) ? '' : 'none';
+  });
+}
+
+// ── MODAL ──
+let modalTarget = null;
+const MODAL_FIELDS = {
+  apar: [
+    {key:'lokasi',label:'Lokasi'},{key:'ruangan',label:'Ruangan'},
+    {key:'jenis',label:'Jenis',type:'select',opts:['POWDER','CO2','FOAM']},
+    {key:'ukuran',label:'Ukuran'},{key:'expired',label:'Tgl Expired'},
+    {key:'kondisi',label:'Kondisi',type:'select',opts:['BAIK','RUSAK','PERLU SERVICE']},
+  ],
+  genset: [
+    {key:'lokasi',label:'Lokasi'},{key:'merk',label:'Merk'},{key:'kapasitas',label:'Kapasitas'},
+    {key:'service2025',label:'Service Terakhir'},{key:'nextService',label:'Next Service'},
+    {key:'vendor',label:'Vendor'},{key:'keterangan',label:'Keterangan'},
+  ],
+  timbangan: [
+    {key:'jenis',label:'Jenis'},{key:'merk',label:'Merk'},{key:'model',label:'Model'},
+    {key:'noseri',label:'No Seri'},{key:'kapasitas',label:'Kapasitas'},
+    {key:'dayabaca',label:'Daya Baca'},{key:'kelas',label:'Kelas'},
+    {key:'dibuat',label:'Dibuat Oleh'},{key:'lokasi',label:'Lokasi'},{key:'tgltera',label:'Tgl Tera'},
+  ],
+  mesinjahit: [{key:'lokasi',label:'Lokasi'},{key:'jumlah',label:'Jumlah'},{key:'merk',label:'Merk'},{key:'keterangan',label:'Keterangan'}],
+  ac: [{key:'gedung',label:'Gedung'},{key:'user',label:'User/Ruangan'},{key:'noseri',label:'No Seri/Merk'},{key:'jenis',label:'Jenis'},{key:'kapasitas',label:'Kapasitas'}],
+  handpallet: [{key:'lokasi',label:'Lokasi'},{key:'jumlah',label:'Jumlah'},{key:'merk',label:'Merk'},{key:'kapasitas',label:'Kapasitas'}],
+  pompaair: [{key:'lokasi',label:'Lokasi'},{key:'merk',label:'Merk'},{key:'kapasitas',label:'Kapasitas'}],
+};
+function showAddModal(cat) {
+  modalTarget = cat;
+  document.getElementById('modal-title').textContent = 'Tambah Data – ' + cat.toUpperCase();
+  const fields = MODAL_FIELDS[cat]||[];
+  document.getElementById('modal-body').innerHTML = fields.map(f => {
+    if (f.type === 'select') {
+      return `<div class="form-group"><label class="form-label">${f.label}</label>
+        <select class="form-select" id="mf_${f.key}">
+          ${f.opts.map(o=>`<option>${o}</option>`).join('')}
+        </select></div>`;
+    }
+    return `<div class="form-group"><label class="form-label">${f.label}</label>
+      <input class="form-input" id="mf_${f.key}" placeholder="${f.label}"></div>`;
+  }).join('');
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function saveModal() {
+  const cat = modalTarget;
+  const fields = MODAL_FIELDS[cat]||[];
+  const newRow = { id: Date.now(), no: store[cat].length+1, bulan:{JAN:'',FEB:'',MAR:'',APR:'',MEI:'',JUN:'',JUL:'',AGT:'',SEP:'',OKT:'',NOP:'',DES:''} };
+  fields.forEach(f => {
+    const el = document.getElementById('mf_'+f.key);
+    newRow[f.key] = el ? el.value : '';
+  });
+  if (!newRow.kondisi) newRow.kondisi = 'BAIK';
+  store[cat].push(newRow);
+  saveStore(store);
+  renderAll();
+  closeModal();
+  showToast('Data berhasil ditambahkan ✓');
+}
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show','success');
+  setTimeout(()=>t.classList.remove('show','success'), 2200);
+}
+
+// ── TAB ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[data-page="${id}"]`).classList.add('active');
+}
+
+// ── DATE ──
+function setDate() {
+  const now = new Date();
+  document.getElementById('topbarDate').textContent =
+    now.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+}
+
+// ═══════════════════════════════════════════
+// PDF DOWNLOAD
+// ═══════════════════════════════════════════
+function downloadPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const today = new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+
+  // Cover
+  doc.setFillColor(13, 13, 13);
+  doc.rect(0, 0, 297, 210, 'F');
+  doc.setFillColor(232, 0, 29);
+  doc.rect(0, 0, 297, 12, 'F');
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('MONTHLY REPORT TEKNISI GEDUNG – JNE SURABAYA', 148, 50, {align:'center'});
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(180, 180, 180);
+  doc.text(`Per Tanggal: ${today}  |  Tahun 2026`, 148, 62, {align:'center'});
+  doc.text('General Affairs – PT TIKI Jalur Nugraha Ekakurir', 148, 72, {align:'center'});
+
+  // Summary
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(11);
+  doc.setFont('helvetica', 'bold');
+  doc.text('RINGKASAN INVENTARIS', 20, 90);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(10);
+  doc.setTextColor(180,180,180);
+  const summary = [
+    ['APAR', store.apar.length+' unit'],
+    ['Genset', store.genset.length+' unit'],
+    ['Timbangan', store.timbangan.length+' unit'],
+    ['Mesin Jahit', store.mesinjahit.length+' lokasi'],
+    ['AC', store.ac.length+' unit'],
+    ['Handpallet', store.handpallet.length+' lokasi'],
+    ['Pompa Air', store.pompaair.length+' unit'],
+  ];
+  summary.forEach(([k,v],i) => {
+    doc.setTextColor(200,200,200); doc.text(k+':', 20, 100+i*9);
+    doc.setTextColor(255,255,255); doc.text(v, 70, 100+i*9);
+  });
+
+  // ── APAR page ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR APAR – JNE SURABAYA 2026', today,
+    ['No','Lokasi','Ruangan','Jenis','Ukuran','Expired','Kondisi',...MONTHS],
+    store.apar.map(r=>[r.no,r.lokasi,r.ruangan,r.jenis,r.ukuran,r.expired,r.kondisi,...MONTHS.map(m=>(r.bulan[m]||'').toLowerCase()==='v'?'✓':'')])
+  );
+
+  // ── GENSET page ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR GENSET – JNE SURABAYA 2026', today,
+    ['No','Lokasi','Merk','Kapasitas','Service Terakhir','Next Service','Vendor','Keterangan',...MONTHS],
+    store.genset.map(r=>[r.no,r.lokasi,r.merk,r.kapasitas,r.service2025||'-',r.nextService||'-',r.vendor||'-',r.keterangan||'-',...MONTHS.map(m=>r.bulan[m]||'')])
+  );
+
+  // ── TIMBANGAN ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR TIMBANGAN – JNE SURABAYA 2026', today,
+    ['No','Jenis','Merk','Model','No Seri','Kapasitas','Daya Baca','Kelas','Lokasi','Tgl Tera'],
+    store.timbangan.map(r=>[r.no,r.jenis,r.merk,r.model,r.noseri,r.kapasitas,r.dayabaca,r.kelas,r.lokasi,r.tgltera])
+  );
+
+  // ── MESIN JAHIT ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR MESIN JAHIT – JNE SURABAYA 2026', today,
+    ['No','Lokasi','Jumlah','Merk','Keterangan',...MONTHS],
+    store.mesinjahit.map(r=>[r.no,r.lokasi,r.jumlah,r.merk,r.keterangan||'-',...MONTHS.map(m=>(r.bulan[m]||'').toLowerCase()==='v'?'✓':'')])
+  );
+
+  // ── AC ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR AC – JNE SURABAYA 2026', today,
+    ['No','Gedung','User/Ruangan','No Seri/Merk','Jenis','Kapasitas',...MONTHS],
+    store.ac.map(r=>[r.no,r.gedung,r.user,r.noseri,r.jenis,r.kapasitas,...MONTHS.map(m=>(r.bulan[m]||'').toLowerCase()==='v'?'✓':'')])
+  );
+
+  // ── HANDPALLET ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR HANDPALLET – JNE SURABAYA 2026', today,
+    ['No','Lokasi','Jumlah','Merk','Kapasitas',...MONTHS],
+    store.handpallet.map(r=>[r.no,r.lokasi,r.jumlah,r.merk,r.kapasitas,...MONTHS.map(m=>(r.bulan[m]||'').toLowerCase()==='v'?'✓':'')])
+  );
+
+  // ── POMPA AIR ──
+  doc.addPage();
+  addTablePage(doc, 'DAFTAR POMPA AIR – JNE SURABAYA 2026', today,
+    ['No','Lokasi','Merk','Kapasitas',...MONTHS],
+    store.pompaair.map(r=>[r.no,r.lokasi,r.merk,r.kapasitas,...MONTHS.map(m=>(r.bulan[m]||'').toLowerCase()==='v'?'✓':'')])
+  );
+
+  doc.save(`Monthly_Report_Teknisi_JNE_${today.replace(/ /g,'_')}.pdf`);
+  showToast('PDF berhasil didownload! 📄');
+}
+
+function addTablePage(doc, title, date, headers, rows) {
+  doc.setFillColor(232, 0, 29);
+  doc.rect(0, 0, 297, 10, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('JNE SURABAYA – LAPORAN TEKNISI GEDUNG 2026', 148, 7, {align:'center'});
+
+  doc.setTextColor(30, 30, 30);
+  doc.setFontSize(12);
+  doc.text(title, 14, 20);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(120,120,120);
+  doc.text('Per Tanggal: ' + date, 14, 27);
+
+  doc.autoTable({
+    head: [headers],
+    body: rows,
+    startY: 31,
+    theme: 'grid',
+    styles: { fontSize: 7, cellPadding: 2, textColor: [30,30,30], lineColor: [200,200,200] },
+    headStyles: { fillColor: [232,0,29], textColor: 255, fontStyle: 'bold', fontSize: 7 },
+    alternateRowStyles: { fillColor: [248,248,248] },
+    margin: { left: 10, right: 10 },
+    pageBreak: 'auto',
+    didDrawPage: (data) => {
+      const pn = doc.internal.getCurrentPageInfo().pageNumber;
+      doc.setFontSize(8);
+      doc.setTextColor(150,150,150);
+      doc.text(`Halaman ${pn}`, 280, 205, {align:'right'});
+      doc.text('RAHASIA – Dokumen Internal JNE', 14, 205);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+setDate();
+renderAll();
+</script>
+</body>
+</html>
